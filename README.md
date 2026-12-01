@@ -16,7 +16,7 @@
 
 Elytrus is a free, local-first software assurance gate. It detects technology stacks, orchestrates security and quality checks, applies a signed rules pack, and produces findings and evidence for review. It does not contain an LLM or an agentic AI component.
 
-**This is the public binary distribution repository, not the private engine source repository.** Public rules and documentation are available here. Source code is not distributed under the binary license.
+**This is the public binary distribution repository.** Public rules and documentation are available here. 
 
 | Component | Release version |
 | --- | --- |
@@ -24,7 +24,7 @@ Elytrus is a free, local-first software assurance gate. It detects technology st
 | Bundled signed production rules pack | **2026.01** |
 | Optional online vulnerability intelligence | Available with `gate --online`; off by default |
 
-The engine and rules pack have separate version lifecycles. The unsigned 2026.02 rules-pack candidate is **not** the production pack in this release.
+The engine and rules pack have separate version lifecycles. 
 
 ## Install
 
@@ -49,7 +49,7 @@ For Windows, or for manual installation on any platform, follow [Installation an
 | macOS Apple Silicon | `elytrus-2026.02-darwin-arm64.tar.gz` |
 | Windows x86-64 | `elytrus-2026.02-windows-amd64.zip` |
 
-All five targets are cross-compiled. Cross-compilation does not establish runtime validation on every OS. Check the [release notes](docs/release-notes-2026.02.md) for the validation status.
+All five targets are cross-compiled. Check the [release notes](docs/release-notes-2026.02.md) for the validation status.
 
 ## First run
 
