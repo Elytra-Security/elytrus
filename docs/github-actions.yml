@@ -1,10 +1,12 @@
-name: Elytrus Security Gate
+# Example for a CONSUMER repository. Copy to .github/workflows/elytrus.yml.
+# Requires the public v2026.02 release to have been published first.
+name: Elytrus Assurance Gate
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,17 +18,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Elytrus
+      - name: Install verified Elytrus 2026.02
+        shell: bash
         run: |
-          curl -sSfL https://github.com/venkatmangudi-elytra/elytrus/releases/latest/download/install.sh | sh
+          set -euo pipefail
+          base=https://github.com/Elytra-Security/elytrus/releases/download/v2026.02
+          curl -fsSL --retry 2 -o elytrus-2026.02-linux-amd64.tar.gz "$base/elytrus-2026.02-linux-amd64.tar.gz"
+          curl -fsSL --retry 2 -o checksums.txt "$base/checksums.txt"
+          sha256sum -c checksums.txt --ignore-missing
+          mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/elytrus-extract"
+          tar -xzf elytrus-2026.02-linux-amd64.tar.gz -C "$RUNNER_TEMP/elytrus-extract"
+          binary=$(find "$RUNNER_TEMP/elytrus-extract" -type f -name elytrus -print -quit)
+          test -n "$binary"
+          install -m 0755 "$binary" "$HOME/.local/bin/elytrus"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run Elytrus gate
-        run: elytrus gate --strict
-        continue-on-error: true
+      - name: Run gate and retain SARIF path
+        id: gate
+        shell: bash
+        run: |
+          set +e
+          elytrus gate --strict 2>&1 | tee "$RUNNER_TEMP/elytrus-gate.log"
+          gate_status=${PIPESTATUS[0]}
+          set -e
+          echo "gate_status=$gate_status" >> "$GITHUB_OUTPUT"
+          evidence=$(sed -n 's/^Evidence: *//p' "$RUNNER_TEMP/elytrus-gate.log" | head -n 1)
+          if [ -n "$evidence" ] && [ -f "$evidence/report.sarif" ]; then
+            cp "$evidence/report.sarif" "$RUNNER_TEMP/elytrus.sarif"
+            echo 'sarif_found=true' >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Upload SARIF to GitHub Security
+      - name: Upload SARIF
+        if: always() && steps.gate.outputs.sarif_found == 'true'
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
         with:
-          sarif_file: .elytrus/latest.sarif
+          sarif_file: ${{ runner.temp }}/elytrus.sarif
           category: elytrus
+
+      - name: Enforce gate result
+        if: always()
+        shell: bash
+        run: |
+          test '${{ steps.gate.outputs.gate_status }}' = '0'

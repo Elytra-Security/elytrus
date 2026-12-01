@@ -1,21 +1,25 @@
-name: Release
+# Public repository preflight only. Does NOT compile, upload or publish releases.
+# Release artifacts are built from the private source repository and published
+# separately by the repository owner after checksum/signature verification.
+name: Public Release Preflight (No Publication)
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release version (e.g. v2026.01)'
-        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate-rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Elytrus
-        run: curl -sSfL https://raw.githubusercontent.com/Elytra-Security/elytrus/main/install.sh | sh
-      - name: Validate rules
-        run: elytrus rules validate
+      - name: Install verified Elytrus 2026.02
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/elytrus-install.sh" https://raw.githubusercontent.com/Elytra-Security/elytrus/main/install.sh
+          ELYTRUS_VERSION=2026.02 ELYTRUS_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/elytrus-install.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Validate public rules
+        run: elytrus rules validate --rules rules/elytra/

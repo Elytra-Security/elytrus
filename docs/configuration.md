@@ -1,149 +1,53 @@
-# Configuration Guide
+# Elytrus 2026.02 Configuration
 
-## .elytrus.yaml Reference
+Run `elytrus init` in the repository root to create the initial `.elytrus.yaml`. The engine version is **2026.02**; the bundled signed production rules pack remains **2026.01**. Do not rename the rules-pack version merely to match the engine version.
 
-Elytrus is configured with a `.elytrus.yaml` file at the root of
-your repository. Run `elytrus init` to generate a starter config
-with stack-specific settings and discovered exclude paths.
+## Exclusions
 
-## Global Excludes
-
-Paths excluded from all packs:
+Example:
 
 ```yaml
 global:
   exclude_paths:
-    - "test-results/**"     # previous scan outputs
-    - "db/migrations/**"    # migration files
-    - "docs/**"             # documentation
-    - "generated/**"        # generated code
-    - "vendor/**"           # vendored dependencies
+    - "generated/**"
+    - "vendor/**"
+    - "test-results/**"
 ```
 
-`elytrus init` discovers common false-positive directories and
-asks for your consent before adding them.
+Use exclusions carefully. A broad exclusion removes inspection of the affected content; it is not a substitute for triage or accepted-risk governance. The global exclusion policy is not a promise that every detector (including dependency lockfile discovery) will ignore the same paths.
 
-## Stack-Specific Configuration
+**Pattern syntax:** exact repository-relative paths, `*` or `?` within a single path segment, or trailing `/**` for a directory and descendants. A pattern such as `src/**/tests/**` **does not work**; mid-path recursive globstar syntax is unsupported in 2026.02. Use explicit depths when needed and confirm coverage in the generated report.
 
-### Go
+## Gate modes
 
-```yaml
-# No extra config needed for Go at root.
-# If go.mod is in a subdirectory, Elytrus detects it automatically.
+```sh
+elytrus gate                  # offline default
+elytrus gate --strict         # strict enforcement
+elytrus gate --online         # add public vulnerability intelligence
+elytrus gate --strict --online
+elytrus gate --strict --new-only
 ```
 
-### Node.js
+There is no configuration setting that makes an unsuccessful advisory lookup equivalent to verified clean coverage. When dependency versions cannot be established or sources fail, Elytrus reports a gap.
 
-```yaml
-global:
-  exclude_paths:
-    - "sidecar/tests/**"      # test fixtures with synthetic data
-    - "sidecar/migrations/**" # if sidecar has migrations
-```
+## Exception governance
 
-### Python
+An accepted risk must have a genuine owner, approval and expiry, and should be associated with a specific finding. Time limits are enforced; a pre-existing exception that has expired cannot simply suppress a blocking finding forever.
 
-```yaml
-# bandit, ruff, pytest, pip-audit run automatically on detection.
-# No extra config needed.
-```
-
-### React / Frontend JS
-
-```yaml
-# ETR-DATA-001 scans client-side paths for sensitive data patterns.
-# If you use httpOnly cookies: no findings expected.
-# If you use localStorage tokens: create a rule-level exception.
-# See docs/handling-findings.md for exception format.
-```
-
-### Go + HTMX (server-rendered templates)
-
-```yaml
-global:
-  exclude_paths:
-    - "web/static/**"    # static assets, not client JS
-    - "templates/**"     # Go HTML templates
-```
-
-## Privacy Classifications
-
-Define what counts as personal and sensitive data in your project:
-
-```yaml
-privacy:
-  enabled: true
-  classifications:
-    personal:
-      - name
-      - email
-      - phone
-      - address
-      - ip_address
-      - user_id
-    sensitive:
-      - password
-      - token
-      - totp
-      - mfa_secret
-      - jwt
-      - session
-      - api_key
-```
-
-## Design Layer Enforcement
-
-Enforce architectural boundaries:
-
-```yaml
-design:
-  enabled: true
-  layers:
-    - name: routes
-      paths: ["routes/**", "handlers/**"]
-    - name: middleware
-      paths: ["middleware/**"]
-    - name: database
-      paths: ["db/**", "models/**", "store/**"]
-  forbidden_imports:
-    - from: "routes/**"
-      to: "db/**"
-      severity: high
-      reason: "Routes must not access database directly."
-  required_entrypoint_guards:
-    - paths: ["routes/**"]
-      must_reference: ["requireAuth", "requireTenant"]
-      severity: high
-```
-
-## Exception Governance
+Example policy limit:
 
 ```yaml
 governance:
   enabled: true
-  require_policy_hash: true
-  require_evidence_hashes: true
-  max_exception_days: 90    # exceptions expire after 90 days
+  max_exception_days: 90
 ```
 
-## Policy Thresholds
+Follow [Handling findings](handling-findings.md) before creating an exception; preserve accepted risks across migration.
 
-```yaml
-policy:
-  block_high: true      # gate --strict blocks on high findings
-  block_medium: false   # medium findings do not block by default
-  require_sbom: true
-```
+## Scanner availability
 
-## Multi-tenant Projects
+`elytrus doctor` reports the tools found in the execution environment. Scanner health appears in the gate report. Review tool-specific configurations, as external analyzers may download databases or reach external services independently of Elytrus `--online`.
 
-```yaml
-project:
-  multi_tenant: true
+## Privacy, design and stack-specific settings
 
-migration:
-  tenant_scope_fields:
-    - tenant_id
-    - org_id
-  block_destructive_in_strict: true
-```
+Use the generated configuration as the authoritative example for settings supported by the installed binary. Review `elytrus --help` and `elytrus explain <RULE-ID>` for available commands and rule intent. The engine does not guarantee that a configuration key from an older guide is supported in every new context.

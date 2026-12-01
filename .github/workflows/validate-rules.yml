@@ -1,24 +1,26 @@
-name: Validate Rules
+name: Validate Public Rules
 
 on:
   pull_request:
     paths:
       - 'rules/**'
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Elytrus
+      - name: Install verified Elytrus 2026.02
+        shell: bash
         run: |
-          curl -sSfL https://raw.githubusercontent.com/Elytra-Security/elytrus/main/install.sh | sh
-
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/elytrus-install.sh" https://raw.githubusercontent.com/Elytra-Security/elytrus/main/install.sh
+          ELYTRUS_VERSION=2026.02 ELYTRUS_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/elytrus-install.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate contributed rules
-        run: |
-          elytrus rules validate --rules rules/contributed/
-
-      - name: Validate elytra rules
-        run: |
-          elytrus rules validate --rules rules/elytra/
+        run: elytrus rules validate --rules rules/contributed/
+      - name: Validate published rules
+        run: elytrus rules validate --rules rules/elytra/

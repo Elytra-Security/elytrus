@@ -1,28 +1,42 @@
-# Elytrus Binary License
+# Elytrus Free Binary License 2026.02
 
-Copyright 2026 Elytra Security Pte Ltd. All rights reserved.
+Copyright 2026 Elytra Security Private Limited. All rights reserved.
+
+This license applies to official Elytrus 2026.02 binaries distributed with this document.
 
 ## Grant of Use
 
-Permission is hereby granted, free of charge, to any person or organisation obtaining a copy of the Elytrus binary software, to use the software for any commercial or non-commercial purpose, subject to the following conditions:
+Elytrus is provided free of charge for personal, organizational, and commercial use to perform software assurance checks on repositories that users own or are authorized to assess, subject to the conditions below.
 
 ## Conditions
 
-1. **No modification.** You may not decompile, disassemble, reverse engineer, or modify the binary.
+1. **Private source.** The source code is not provided or licensed for public use in this release. The source code of Elytrus 2026.01 and 2026.02 remains private.
 
-2. **No redistribution of modified binaries.** You may redistribute the unmodified binary provided this license is included.
+2. **No modification.** You may not reverse engineer, decompile, disassemble, or modify the binary except to the extent expressly permitted by applicable law.
 
-3. **No misrepresentation.** You may not represent the software as your own product or remove copyright notices.
+3. **Redistribution.** You may redistribute official, unmodified Elytrus binaries only if you include this license, attribute Elytra Security Private Limited, do not charge for the binary itself, and do not represent it as your own product. Redistribution of modified binaries is not permitted.
 
-4. **Attribution.** Any public use, integration, or distribution of Elytrus must include attribution to Elytra Security.
+4. **Trademarks.** Elytra Security Private Limited retains all rights in the Elytrus product name, logo, and trademarks. You may not use them to imply endorsement of another product or service without prior written permission.
 
-## No Warranty
+5. **No security certification.** Elytrus does not guarantee that software inspected by it is defect-free, vulnerability-free, or secure against attack. Elytrus produces evidence that defined checks were performed; it does not certify outcomes.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL ELYTRA SECURITY BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM USE OF THE SOFTWARE.
+## Rules Pack and Documentation
 
-## Rules Pack
+The publicly distributed Elytra-maintained 2026.01 rules definitions remain licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), as stated in the public distribution repository. Community-contributed rules are governed by the license specified by their respective contributors.
 
-The rules pack (`rules/elytra/`) is licensed separately under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Community-contributed rules (`rules/contributed/`) are licensed under the terms specified by their respective contributors.
+Public Elytrus documentation is licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), unless a document specifies otherwise.
+
+## Privacy and Network Requests
+
+Elytrus does not collect product telemetry. Offline scanning is the default. When a user explicitly enables `gate --online`, Elytrus queries public vulnerability-intelligence services using dependency names and versions. External analyzers may independently access their own data sources. See PRIVACY.md for details.
+
+## Disclaimer and Limitation of Liability
+
+To the maximum extent permitted by applicable law, the software is provided "AS IS", without warranty of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose, or noninfringement. Elytra Security Private Limited shall not be liable for claims, damages, or other liability arising from use of or inability to use the software, to the extent permitted by applicable law.
+
+## Release Applicability
+
+License terms may change for future releases. The LICENSE-BINARY.md included with a specific official binary release governs that release.
 
 ## Contact
 

@@ -1,47 +1,17 @@
-# Contributing to Elytrus Rules
+# Contributing to Elytrus
 
-Thank you for contributing to the Elytrus rules pack. Community rules are reviewed by Elytra Security before inclusion.
+Elytrus 2026.02 is distributed as a free binary. The engine source repository is private. This public repository accepts documentation feedback, issue reports, and rule contributions; it is **not** the source repository for pull requests against the engine.
 
-## What You Can Contribute
+## Report a problem
 
-- New rules in `rules/contributed/`
-- Improvements to existing Elytra rules (via issue or pull request)
-- Bug reports for false positives or missed detections
-- Documentation improvements
+For documentation errors, incorrect findings or missing coverage, open an issue describing the Elytrus version, rule ID, input pattern (sanitized), expected outcome and actual outcome. Do not post credentials, production logs, private source snippets or security exploit details publicly. Send sensitive vulnerability reports to **info@elytrasecurity.com**; see [SECURITY.md](SECURITY.md).
 
-## Rule Contributions
+## Public rule contributions
 
-1. **Read [rules/AUTHORING.md](rules/AUTHORING.md)** — it explains the complete rule schema, required fields, and validation requirements.
+Read [rules/AUTHORING.md](rules/AUTHORING.md) and the [contributed rules guide](rules/contributed/README.md). Add only rules you have the right to share, document the intended detection and remediation, and specify its license. Rule inclusion, test and pack-signing remain controlled by Elytra Security.
 
-2. **Create your rule YAML** in `rules/contributed/your-family/etr-yourfamily.yaml`.
+The production rules pack bundled with the 2026.02 engine is the signed **2026.01** pack. A pull request to the public rules directory does **not** update that bundled signed pack automatically.
 
-3. **Validate your rule** before submitting:
-```bash
-   elytrus rules validate --rules rules/contributed/
-```
+## Documentation contributions
 
-4. **Open a pull request** with:
-   - The rule YAML file
-   - A brief description of what the rule detects and why it matters
-   - An example of a finding the rule would produce
-
-## Pull Request Checklist
-
-- [ ] Rule passes `elytrus rules validate`
-- [ ] Rule ID follows the `ETR-FAMILY-NNN` format
-- [ ] All required fields are present (see AUTHORING.md)
-- [ ] Remediation block includes summary, steps, and at least one reference
-- [ ] ISO 27001 mapping included where applicable
-- [ ] No duplicate rule IDs
-
-## Reporting False Positives
-
-Open an issue with:
-- The rule ID
-- The code pattern that triggered the false positive
-- Why it is not a real finding
-- A suggested fix to the rule
-
-## Contact
-
-info@elytrasecurity.com
+Corrections to installation instructions, configuration examples and known limitations are welcome. Ensure every example matches the current binary release and do not assume unsupported exclusion glob syntax or unimplemented ecosystem coverage.
